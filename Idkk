@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng Quản Trị Admin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e9ecef;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .admin-panel {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      max-width: 500px;
+      width: 90%;
+    }
+    h2 {
+      margin-top: 0;
+      color: #212529;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 1rem;
+      resize: vertical;
+      margin-bottom: 15px;
+    }
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #6c757d;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-panel">
+    <h2>Quản Lý Thông Điệp Chào Mừng</h2>
+    <textarea id="message-input" placeholder="Nhập văn bản muốn gửi sang trang người dùng..."></textarea>
+    <button onclick="sendMessage()">Cập Nhật & Gửi</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const inputField = document.getElementById('message-input');
+    const statusBox = document.getElementById('status');
+    const channel = new BroadcastChannel('admin_channel');
+
+    // Hiển thị nội dung hiện tại
+    const savedMessage = localStorage.getItem('welcome_message') || "Chào mừng bạn đến với hệ thống!";
+    inputField.value = savedMessage;
+
+    function sendMessage() {
+      const text = inputField.value.trim();
+      
+      // Lưu vào localStorage để người dùng vào sau vẫn nhìn thấy
+      localStorage.setItem('welcome_message', text);
+
+      // Phát dữ liệu sang trang user đang mở
+      channel.postMessage({ text: text });
+
+      statusBox.textContent = "Đã gửi thông điệp thành công!";
+      setTimeout(() => {
+        statusBox.textContent = "";
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
